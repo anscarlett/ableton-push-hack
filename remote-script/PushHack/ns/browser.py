@@ -2,8 +2,14 @@
 #
 # The tree walk runs on Live's engine thread: MAX_DEPTH keeps it bounded so a
 # deep tree cannot stall audio.
+#
+# A load normally appends a device to the end of the selected track's chain.
+# "replace": true swaps it in place instead, by putting Live's browser into
+# hot-swap mode for the currently selected device before loading (Live's own
+# Browser.hotswap_target), then clearing it again.
 
 from ..errors import CommandError
+from .common import bad, safe
 
 LIVE_EXTS = ("adv", "adg", "adc", "alc", "als", "amxd", "agr", "aupreset",
              "wav", "aif", "aiff", "flac", "mp3", "vstpreset")
@@ -173,23 +179,44 @@ class Browser(object):
         return None
 
     # ---- commands ----
-    def _result(self, item):
-        code = self.load(item)
+    def _hotswap_target(self, song, msg):
+        """The device to replace, when msg["replace"] is set. None otherwise."""
+        if not msg.get("replace"):
+            return None
+        track = song.view.selected_track
+        dev = safe(lambda: track.view.selected_device)
+        if dev is None:
+            raise bad("no_selected_device")
+        return dev
+
+    def _result(self, item, song=None, msg=None):
+        dev = self._hotswap_target(song, msg) if msg is not None else None
+        browser = self._get_browser()
+        if dev is not None:
+            browser.hotswap_target = dev
+        try:
+            code = self.load(item)
+        finally:
+            if dev is not None:
+                browser.hotswap_target = None
         if code:
             raise CommandError(code)
-        return {"loaded": item.name}
+        out = {"loaded": item.name}
+        if dev is not None:
+            out["replaced"] = True
+        return out
 
     def cmd_load(self, song, msg):
-        return self._result(self.find_by_name(str(msg["name"]), msg.get("scope")))
+        return self._result(self.find_by_name(str(msg["name"]), msg.get("scope")), song, msg)
 
     def cmd_load_sample(self, song, msg):
-        return self._result(self.find_by_name(str(msg["name"]), "samples"))
+        return self._result(self.find_by_name(str(msg["name"]), "samples"), song, msg)
 
     def cmd_load_uri(self, song, msg):
-        return self._result(self.find_by_uri(str(msg["uri"])))
+        return self._result(self.find_by_uri(str(msg["uri"])), song, msg)
 
     def cmd_load_plugin(self, song, msg):
-        return self._result(self.find_plugin(str(msg["plugin"]), str(msg.get("preset", ""))))
+        return self._result(self.find_plugin(str(msg["plugin"]), str(msg.get("preset", ""))), song, msg)
 
     def cmd_list_plugins(self, song, msg):
         return {"plugins": self.list_plugins()}

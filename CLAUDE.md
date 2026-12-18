@@ -339,6 +339,7 @@ Framework and API (`docs/`):
 - `docs/vst3-on-push3.md` — load Linux VST3 plugins in Live on Push 3 (scan flag, preset generator `scripts/VST/make-vst3-preset.py`)
 - `docs/live-devices.md` — `core/livedevice`: a hack's engines as Live devices (the plugin, the block protocol, banks, MIDI devices, tests, measured Live facts)
 - `docs/pushhack-remote-script.md` — PushHack Remote Script: how a hack connects to Live (JSON over `127.0.0.1:7704` or `/tmp/push-hack.sock`), references, every namespace and topic, error codes
+- `docs/live-object-model.md` — Ableton's own Live API (the LOM): what PushHack's source actually calls, by LOM object, and what else `debug.dir` shows is there but unused
 - `docs/harmony-sync.md` — Push Hack Harmony: how one hack tells others what it plays over MIDI (ports, the SysEx message, timing), and how a follower uses it
 - `docs/scripts.md` — every flag for `discover.sh`, `install.sh`, `uninstall.sh`, `package-release.sh`, and `hacks/push-display/deploy.sh`
 - `plans/2026-10-20-push-hack-self-update.md` — design, decisions, and device results for the Push Hack self-update

@@ -62,7 +62,7 @@ Web-based file browser for Ableton Push 3. Lets you browse, upload, download, re
 | `POST` | `/api/midi/mapping/config` | Set remap config. Body: `{enabled, require_intercept, out_client, out_port}`. `enabled` gates all remapping; `require_intercept` restricts it to when MIDI intercept is ON; `out_client`/`out_port` is the destination writable port (from `/api/midi/ports?writable=1`). |
 | `GET` | `/api/presets` | Preset index. Query params `filter` (category: `Instruments`/`Audio Effects`/`MIDI Effects`/`Drums`, empty=all) and `q` (case-insensitive name substring). Returns `{count, total, presets:[{name,path,category,is_rack}]}`. Filesystem-scanned (`src/presets.go`); never touches Live. |
 | `POST` | `/api/presets/refresh` | Rescan the preset index (after installing Packs). Returns `{ok, count}`. |
-| `POST` | `/api/live/load` | Load a preset onto Live's selected track. Body `{"name":"…","category":"Instruments"}`. Sends `browser.load` to the PushHack Remote Script over `127.0.0.1:7704`. Returns `{ok}` or `{ok:false, error}`. Requires the PushHack Remote Script active in Live. With `"type":"plugin"` it loads a VST3 plugin: `name` is the plugin and the optional `preset` is one of its presets (sends `browser.load_plugin`). `{ok:true}` means Live loaded it; otherwise `error` says why. |
+| `POST` | `/api/live/load` | Load a preset onto Live's selected track. Body `{"name":"…","category":"Instruments"}`. Sends `browser.load` to the PushHack Remote Script over `127.0.0.1:7704`. Returns `{ok}` or `{ok:false, error}`. Requires the PushHack Remote Script active in Live. With `"type":"plugin"` it loads a VST3 plugin: `name` is the plugin and the optional `preset` is one of its presets (sends `browser.load_plugin`). `"replace":true` (type `plugin` only) swaps the currently selected device in place instead of appending a new one; `error` is `"select a device on the track first"` if nothing is selected. `{ok:true}` means Live loaded it; otherwise `error` says why. |
 | `GET` | `/api/live/plugins` | Plugins Live has scanned: `{ok, plugins:[{vendor,name,presets:[…]}]}`. Sends `browser.list_plugins`. Needs the PushHack Remote Script. |
 | `GET` | `/api/live/plugin-tree` | The scanned plugins grouped in folders: `{ok, tree:{name, folders:[…], plugins:[…]}, note}`. `note` is not empty when `plugin-folders.json` is not valid; the tree then groups by vendor only. |
 | `GET` / `PUT` | `/api/live/plugin-folders` | Read or replace the whole folders file `/data/push-hack/plugin-folders.json`. `PUT` returns 400 for a bad folder name. |
@@ -310,6 +310,17 @@ With many plugins the flat list is long to scroll. The PLUGINS tab and the web B
 
 **In the PLUGINS tab:** folders show first (Push's folder icon, the name and the plugin count), then plugins (Push's VST3 effect icon). The web Browser uses the same icons. Jog press, D-pad right or **Load** opens a folder. **Back** (D-pad left or button 2) goes up one folder and keeps your place. The line above the list shows the path.
 
+**Replace (button 4):** loads the same way as **Load**, but swaps the currently
+selected device on the selected track in place instead of appending a new one
+(Live's own browser hot-swap, via `browser.load_plugin {"replace": true}` on
+the PushHack Remote Script). Use it to try a different preset or capture of a
+plugin that is already on the track — a different `.vstpreset` for TONE3000,
+say — without piling up a second instance of it. The status line shows
+`load FAILED` if nothing is selected on the track (`no_selected_device`); the
+web Browser's toast spells it out: "select a device on the track first". The
+web Browser's **Plugins** list has the same button next to **Load** and
+**Load preset**.
+
 **VST3 scanning (button 8):** the last button under the screen shows `VST3 ON` (green) or `VST3 OFF` (red). It does the same as the System tab card in the web UI. The first press shows a notice over the list: Live restarts, the current set is lost, and the screen and MIDI come back in about 30 seconds. Press button 8 again within 8 seconds to confirm. Any other key, or the 8 seconds, cancels. After the confirm, MIDI intercept goes off, the Shadow UI closes, and Live restarts. The button is empty when the `Preferences.cfg` layout is not the expected one.
 
 **Airwindows:** `scripts/VST/make-plugin-folders.py` writes the file from `Airwindopedia.txt`, one folder for each category. See `docs/vst3-on-push3.md`. Design: `plans/2026-11-01-plugin-folders.md`.
@@ -423,7 +434,7 @@ Preset browser backed by the filesystem index (`presets.go`), no Live access for
 - **Tags** — free-form; click `+ tag` on a row to add, `✕` on a chip to remove (`POST /api/presets/meta`). Click a tag chip in the filter row to filter by it.
 - **Favourites** — ★ toggles per preset; persisted to `<hackdir>/preset_meta.json` and shared with the on-device Shadow UI Favourites filter.
 - **Load** — `POST /api/live/load {name,category}` → PushHack instantiates it onto Live's selected track (the reply says if Live loaded it; a failure shows as an error).
-- **Plugins** — a list above the preset rows. Each scanned VST3 plugin has **Load** (default patch) and, if it has indexed `.vstpreset` files, a preset menu with **Load preset**. Data comes from `GET /api/live/plugins`. See `docs/vst3-on-push3.md`.
+- **Plugins** — a list above the preset rows. Each scanned VST3 plugin has **Load** (default patch) and, if it has indexed `.vstpreset` files, a preset menu with **Load preset**. Each of those has a red **Replace** next to it, which swaps the currently selected device in place instead of appending a new one. Data comes from `GET /api/live/plugins`. See `docs/vst3-on-push3.md`.
 
   **Folders.** Without search text the list shows the plugins in folders. Click a folder to open it. Click a part of the path above the list to go back. Each plugin has **Folder...** (type a path such as `Airwindows/Reverb`) and, inside a folder, **Remove**. Search text shows a flat list over all plugins. See "Plugin folders" below.
 - Rows capped at 300 (`BR_CAP`) with a "showing N of M" count.

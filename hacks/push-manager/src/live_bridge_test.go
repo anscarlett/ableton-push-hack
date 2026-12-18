@@ -69,17 +69,23 @@ func TestLoadSampleAndPlugin(t *testing.T) {
 		t.Errorf("sample sent %v", req)
 	}
 	// Colons are fine now: the JSON protocol has no separator to confuse.
-	if err := livePluginLoad("Vendor: Synth", "A:B"); err != nil {
+	if err := livePluginLoad("Vendor: Synth", "A:B", false); err != nil {
 		t.Fatal(err)
 	}
-	if req := <-got; req["cmd"] != "load_plugin" || req["plugin"] != "Vendor: Synth" || req["preset"] != "A:B" {
+	if req := <-got; req["cmd"] != "load_plugin" || req["plugin"] != "Vendor: Synth" || req["preset"] != "A:B" || req["replace"] != nil {
 		t.Errorf("plugin sent %v", req)
 	}
-	if err := livePluginLoad("Synth", ""); err != nil {
+	if err := livePluginLoad("Synth", "", false); err != nil {
 		t.Fatal(err)
 	}
 	if req := <-got; req["preset"] != nil {
 		t.Errorf("no preset: %v", req)
+	}
+	if err := livePluginLoad("Synth", "", true); err != nil {
+		t.Fatal(err)
+	}
+	if req := <-got; req["replace"] != true {
+		t.Errorf("replace sent %v", req)
 	}
 }
 

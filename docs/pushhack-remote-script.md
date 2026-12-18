@@ -75,7 +75,7 @@ An error reply may carry `data` with detail (for example the valid names for `ba
 Live's Log.txt), `bad_arg`, `no_changes`, `bad_track`, `bad_scene`, `bad_device`, `bad_param`,
 `param_disabled`, `bad_pad`, `bad_view`, `no_clip`, `slot_taken`, `too_big`, `cannot_arm`,
 `wrong_clip_kind`, `not_looping`, `not_a_drum_rack`, `not_a_simpler`, `not_sliced`, `not_found`, `not_loadable`,
-`nothing_to_undo`, `nothing_to_redo`, `no_cue`, `nothing_to_capture`.
+`nothing_to_undo`, `nothing_to_redo`, `no_cue`, `nothing_to_capture`, `no_selected_device`.
 
 ## Namespaces
 
@@ -127,6 +127,12 @@ pads that hold a chain), `set_drum_pad {note, mute, solo}`, `select_drum_pad {no
 ### browser
 `load {name, scope}`, `load_sample {name}`, `load_uri {uri}`, `load_plugin {plugin, preset}`,
 `list_plugins`, `dump {root, depth}`. A load returns when Live has loaded the item, or why not.
+
+Any load command takes `"replace": true` to swap the currently selected device in
+place instead of appending a new one: it puts Live's browser into hot-swap mode
+for `track.view.selected_device` on the selected track, loads, then takes it out
+of hot-swap mode again. `no_selected_device` if nothing is selected on the
+selected track. Without `replace`, a load always appends, as before.
 
 ### listen
 `get`, `on {port}`, `off`: the silent MIDI track that follows the selected track (used by Stacks).

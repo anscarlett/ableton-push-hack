@@ -72,6 +72,32 @@ class BrowserTest(unittest.TestCase):
             self.b.cmd_load_plugin(None, {"plugin": "Synth", "preset": "Nope"})
         self.assertTrue(any("no preset" in m for m in self.logs))
 
+    def test_load_plugin_replace_hotswaps_the_selected_device(self):
+        from lom import Device, LomSong
+        song = LomSong()
+        dev = Device("TONE3000")
+        song.tracks[0].devices = [dev]
+        song.tracks[0].view.selected_device = dev
+        song.view.selected_track = song.tracks[0]
+        r = self.b.cmd_load_plugin(song, {"plugin": "Synth", "preset": "Cold", "replace": True})
+        self.assertEqual(r, {"loaded": "Cold.vstpreset", "replaced": True})
+        # hot-swapped while loading, cleared again afterwards
+        self.assertEqual(self.fb.hotswap_target_at_load, [dev])
+        self.assertIsNone(self.fb.hotswap_target)
+
+    def test_load_plugin_replace_without_a_selected_device_is_an_error(self):
+        from lom import LomSong
+        song = LomSong()
+        song.view.selected_track = song.tracks[0]
+        with self.assertRaises(CommandError) as cm:
+            self.b.cmd_load_plugin(song, {"plugin": "Synth", "replace": True})
+        self.assertEqual(cm.exception.code, "no_selected_device")
+        self.assertEqual(self.fb.loaded, [])  # never reached load_item
+
+    def test_load_without_replace_does_not_touch_hotswap_target(self):
+        self.b.cmd_load_plugin(None, {"plugin": "Synth"})
+        self.assertEqual(self.fb.hotswap_target_at_load, [None])
+
     def test_depth_limit_stops_the_walk(self):
         from fakes import FakeItem
         deep = FakeItem("leaf.adv", loadable=True)

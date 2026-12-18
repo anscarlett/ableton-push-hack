@@ -1992,8 +1992,10 @@ function plRow(p, i, inFolder) {
       </div>
       ${(p.presets || []).length ? `<select class="br-sel" id="pl-preset-${i}">
         ${p.presets.map((n, k) => `<option value="${k}">${esc(n)}</option>`).join('')}
-      </select><button class="br-load" onclick="plLoad(${i}, true)">Load preset</button>` : ''}
-      <button class="br-load" onclick="plLoad(${i}, false)">Load</button>
+      </select><button class="br-load" onclick="plLoad(${i}, true, false)">Load preset</button>
+      <button class="br-replace" onclick="plLoad(${i}, true, true)" title="Swap the currently selected device with this preset">Replace</button>` : ''}
+      <button class="br-load" onclick="plLoad(${i}, false, false)">Load</button>
+      <button class="br-replace" onclick="plLoad(${i}, false, true)" title="Swap the currently selected device with this plugin's default patch">Replace</button>
       <button class="br-sel" onclick="plAddToFolder(${i})" title="Put this plugin in a folder">Folder...</button>
       ${inFolder ? `<button class="br-sel" onclick="plRemoveFromFolder(${i})" title="Take this plugin out of the open folder">Remove</button>` : ''}
     </div>`;
@@ -2040,15 +2042,16 @@ function plRender() {
   $('pl-list').innerHTML = html;
 }
 
-async function plLoad(i, withPreset) {
+async function plLoad(i, withPreset, replace) {
   const p = PL.list[i];
   if (!p) return;
   const preset = withPreset ? p.presets[$('pl-preset-' + i).value] : '';
   try {
-    const r = await api('POST', '/api/live/load', {name: p.name, type: 'plugin', preset});
+    const r = await api('POST', '/api/live/load', {name: p.name, type: 'plugin', preset, replace: !!replace});
     if (r && r.ok === false) throw new Error(r.error || 'bridge unreachable');
-    toast('Loaded "' + p.name + (preset ? ' / ' + preset : '') + '" onto the selected track', 'success');
-  } catch (e) { toast('Load failed: ' + e.message, 'error'); }
+    const label = '"' + p.name + (preset ? ' / ' + preset : '') + '"';
+    toast(replace ? 'Replaced the selected device with ' + label : 'Loaded ' + label + ' onto the selected track', 'success');
+  } catch (e) { toast((replace ? 'Replace' : 'Load') + ' failed: ' + e.message, 'error'); }
 }
 
 async function brRefresh() {

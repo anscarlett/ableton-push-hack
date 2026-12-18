@@ -136,7 +136,9 @@ func crumb(trail []string) string {
 }
 
 // load sends the load command without blocking the MIDI or render thread.
-func (p *PluginsPanel) load(plugin, preset string) {
+// replace swaps the currently selected device in place; without it, Load
+// appends a new device.
+func (p *PluginsPanel) load(plugin, preset string, replace bool) {
 	p.mu.Lock()
 	if p.busy {
 		p.mu.Unlock()
@@ -147,11 +149,15 @@ func (p *PluginsPanel) load(plugin, preset string) {
 	if preset != "" {
 		label += " / " + preset
 	}
-	p.status = "loading " + label + "..."
+	verb := "loading "
+	if replace {
+		verb = "replacing with "
+	}
+	p.status = verb + label + "..."
 	p.mu.Unlock()
 
 	go func() {
-		err := livePluginLoad(plugin, preset)
+		err := livePluginLoad(plugin, preset, replace)
 		p.mu.Lock()
 		p.busy = false
 		if err != nil {
@@ -186,8 +192,10 @@ func (p *PluginsPanel) moveCursor(d int) { // caller holds p.mu
 
 // enter acts on the cursor row: open a folder, open a plugin's presets, or
 // load. In a folder, loadNow loads a plugin itself instead of opening it; on
-// a folder row it still opens the folder.
-func (p *PluginsPanel) enter(loadNow bool) {
+// a folder row it still opens the folder. replace is only meaningful with
+// loadNow true, or at the preset level: it swaps the selected device in
+// place instead of appending a new one.
+func (p *PluginsPanel) enter(loadNow, replace bool) {
 	p.mu.Lock()
 	cur := p.cur()
 	if cur == nil {
@@ -210,7 +218,7 @@ func (p *PluginsPanel) enter(loadNow bool) {
 		pl := cur.Plugins[p.cursor-nf]
 		if loadNow || len(pl.Presets) == 0 {
 			p.mu.Unlock()
-			p.load(pl.Name, "")
+			p.load(pl.Name, "", replace)
 			return
 		}
 		p.savedCursor, p.savedScroll = p.cursor, p.scroll
@@ -226,7 +234,7 @@ func (p *PluginsPanel) enter(loadNow bool) {
 		preset = pl.Presets[p.cursor-1]
 	}
 	p.mu.Unlock()
-	p.load(pl.Name, preset)
+	p.load(pl.Name, preset, replace)
 }
 
 // back leaves the presets, else goes up one folder. At the top it does nothing.
@@ -278,9 +286,11 @@ func (p *PluginsPanel) HandleCC(cc, val uint8) {
 		p.moveCursor(-1)
 		p.mu.Unlock()
 	case CCJogPress, CCDPadCenter, CCDPadRight: // open, or load
-		p.enter(false)
+		p.enter(false, false)
 	case CCScreenBot1: // LOAD (plugin list: load now, do not open)
-		p.enter(true)
+		p.enter(true, false)
+	case CCScreenBot4: // REPLACE (plugin list: replace now; presets: replace the pick)
+		p.enter(true, true)
 	case CCJogClickLeft, CCDPadLeft, CCScreenBot2: // BACK
 		p.mu.Lock()
 		p.back()
@@ -359,12 +369,13 @@ func (p *PluginsPanel) SoftBotStrip() ([8]widgets.SoftButton, string) {
 	}
 	b[1] = widgets.SoftButton{Label: "Back", State: backState}
 	b[2] = widgets.SoftButton{Label: "Refresh", State: widgets.SoftNeutral}
+	b[3] = widgets.SoftButton{Label: "Replace", State: widgets.SoftOff} // swaps in place; Load always appends
 
 	b[7] = p.vst3Button()
 
 	hint := "jog / up-down move, press to open"
 	if p.inPresets {
-		hint = "press to load, left to go back"
+		hint = "press to load, Replace to swap the selected device, left to go back"
 	}
 	if p.busy {
 		hint = "working..."
@@ -384,6 +395,7 @@ func (p *PluginsPanel) BotLEDColors() [8]uint8 {
 		c[1] = suiBotWhite
 	}
 	c[2] = suiBotWhite
+	c[3] = 1 // Replace — always available, red (palette index 1) to signal it swaps the selected device
 	switch {
 	case p.vst3Prompt.Active(time.Now()):
 		c[7] = suiBotGreen

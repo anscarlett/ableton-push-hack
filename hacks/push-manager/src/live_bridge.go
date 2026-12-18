@@ -47,6 +47,8 @@ func bridgeErrText(code string) string {
 		return "a MIDI port name is needed"
 	case "no_such_root":
 		return "Live's browser has no such root"
+	case "no_selected_device":
+		return "select a device on the track first"
 	case "failed":
 		return "Live refused (see Live's Log.txt)"
 	}
@@ -153,11 +155,15 @@ func livePlugins() ([]bridgePlugin, error) {
 
 // livePluginLoad loads a plugin onto the selected track, with one of its
 // presets when preset is non-empty, else with its default patch. A name may
-// hold any character: the JSON protocol needs no separator.
-func livePluginLoad(plugin, preset string) error {
+// hold any character: the JSON protocol needs no separator. replace swaps
+// the currently selected device in place instead of appending a new one.
+func livePluginLoad(plugin, preset string, replace bool) error {
 	args := map[string]any{"plugin": plugin}
 	if preset != "" {
 		args["preset"] = preset
+	}
+	if replace {
+		args["replace"] = true
 	}
 	_, err := bridgeCall("browser", "load_plugin", args, bridgeLoadTimeout)
 	return err
@@ -337,7 +343,9 @@ func handleLiveTempo(w http.ResponseWriter, r *http.Request) {
 	jsonResponse(w, map[string]interface{}{"ok": true, "bpm": bpm})
 }
 
-// POST /api/live/load {"name": "...", "category": "...", "type": "preset"|"sample"}
+// POST /api/live/load {"name": "...", "category": "...", "type": "preset"|"sample", "replace": bool}
+// replace (type "plugin" only) swaps the currently selected device in place
+// instead of appending a new one.
 func handleLiveLoad(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "POST required", http.StatusMethodNotAllowed)
@@ -346,8 +354,9 @@ func handleLiveLoad(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Name     string `json:"name"`
 		Category string `json:"category"`
-		Type     string `json:"type"`   // "sample", "plugin", or "" / "preset"
-		Preset   string `json:"preset"` // type "plugin" only: a preset of that plugin
+		Type     string `json:"type"`    // "sample", "plugin", or "" / "preset"
+		Preset   string `json:"preset"`  // type "plugin" only: a preset of that plugin
+		Replace  bool   `json:"replace"` // type "plugin" only: hot-swap, do not append
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Name == "" {
 		http.Error(w, "name required", http.StatusBadRequest)
@@ -357,7 +366,7 @@ func handleLiveLoad(w http.ResponseWriter, r *http.Request) {
 	if body.Type == "sample" {
 		err = liveSampleLoad(body.Name)
 	} else if body.Type == "plugin" {
-		err = livePluginLoad(body.Name, body.Preset)
+		err = livePluginLoad(body.Name, body.Preset, body.Replace)
 	} else {
 		err = liveLoad(body.Name, PresetCategory(body.Category))
 	}

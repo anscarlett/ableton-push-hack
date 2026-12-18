@@ -679,6 +679,7 @@ canvas#draw-canvas {
       .br-tag{background:var(--grey);color:var(--grey-mid);border-radius:10px;padding:1px 7px 1px 8px;font-size:11px;display:inline-flex;align-items:center;gap:4px}
       .br-tag b{cursor:pointer;opacity:.6}
       .br-load{background:var(--blue);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;flex:none}
+      .br-replace{background:var(--red);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;flex:none}
       .br-addtag{background:none;border:1px dashed var(--grey);color:var(--grey-mid);border-radius:10px;padding:1px 8px;font-size:11px;cursor:pointer}
 
 /* ── Push Hack update ──────────────────────────────────────────────────── */

@@ -43,6 +43,7 @@ The fast path:
 | CPU load while playing | Not measured. Idle Push uses about 13% (Live) and 6% (Push3). |
 | VST3 effects | Airwindows effects load and run on an audio track. Dragonfly Reverb scans. `make-vst3-preset.py` makes instruments only. |
 | VST2 (`.so` files) | Does not work with the system-paths flag. See below. |
+| **Replace** (hot-swap a loaded device in place) | Written (remote script, push-manager, Shadow UI, web Browser), covered by unit tests, **not yet confirmed against real Live on the device**. |
 
 ## Tested plugins
 
@@ -451,10 +452,18 @@ shows `(N presets)` after its name.
 no presets also loads when you press the jog wheel. Press **Refresh** (button 3)
 about 40 seconds after you copy new files.
 
+**Replace (button 4)** acts like **Load**, but swaps the currently selected
+device on the selected track in place instead of appending a new one — useful
+for trying a different `.vstpreset` capture of a plugin that is already
+loaded (several TONE3000 NAM captures, say) without ending up with one
+plugin instance per try. It needs a device selected on the track; otherwise
+the load fails.
+
 **Web (`http://push.local:7701`):** open the **Browser** tool. The **Plugins**
 list is above the preset rows. Each plugin has **Load**, which loads the default
-patch. A plugin that has presets also has a menu with **Load preset**. Type in
-the search box to find a plugin by name.
+patch, and a red **Replace** next to it that swaps the selected device in place.
+A plugin that has presets also has **Load preset** and its own **Replace**. Type
+in the search box to find a plugin by name.
 
 **HTTP:** `POST /api/live/load` is for Live's own presets. For a plugin, call
 `GET /api/live/plugins` for the list. The PushHack Remote Script loads one with
@@ -463,11 +472,14 @@ the search box to find a plugin by name.
 ```
 -> {"id":1,"ns":"browser","cmd":"list_plugins"}
 -> {"id":2,"ns":"browser","cmd":"load_plugin","plugin":"Surge XT","preset":"Surge-Bass1"}
+-> {"id":3,"ns":"browser","cmd":"load_plugin","plugin":"Surge XT","preset":"Surge-Bass1","replace":true}
 ```
 
-An empty or missing `preset` loads the default patch. The command returns when
-Live has loaded the item, or with an error such as `not_found`. See
-[pushhack-remote-script.md](pushhack-remote-script.md).
+An empty or missing `preset` loads the default patch. `"replace": true` swaps
+the currently selected device in place instead of appending a new one
+(`no_selected_device` if nothing is selected on the selected track). The
+command returns when Live has loaded the item, or with an error such as
+`not_found`. See [pushhack-remote-script.md](pushhack-remote-script.md).
 
 Tested on 2026-11-14 (AbletonOS v3.23, Live 12.4b17). Live listed all 1877
 `.vstpreset` files in the User Library, in nested folders: Dexed 1052, Surge XT

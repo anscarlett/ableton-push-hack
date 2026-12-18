@@ -10,6 +10,7 @@ between minor versions).
 ### Added
 
 - `scripts/VST/diva-h2p-to-vstpreset.py` turns u-he Diva `.h2p` patches into `.vstpreset` files for the Push User Library. Docs: Diva (Linux build) runs on Push as a VST3. Its license is the file `com.u-he.Diva.user.txt` in `/data/.u-he/Diva/Support/`.
+- A new **Replace** button for VST3 plugin presets, next to **Load** in the Shadow UI's PLUGINS tab (button 4) and the web Browser's Plugins list. Load always added a new device to the track; Replace swaps the currently selected device in place instead, so trying a different preset or capture of a plugin already on the track (several TONE3000 NAM captures, say) does not pile up extra instances of it. It fails if nothing is selected on the track. Needs PushHack Remote Script 0.6.0 or newer: `browser.load`, `load_sample`, `load_uri` and `load_plugin` all take `"replace": true`.
 
 ## [0.2.1-alpha] - 2026-12-10
 

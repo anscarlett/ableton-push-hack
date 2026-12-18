@@ -48,7 +48,7 @@ func TestPluginsPanelNavigation(t *testing.T) {
 		t.Fatalf("cursor=%d scroll=%d, want 7 and %d", p.cursor, p.scroll, want)
 	}
 
-	p.enter(false) // plugin 7 has presets: opens, does not load
+	p.enter(false, false) // plugin 7 has presets: opens, does not load
 	if !p.inPresets || p.pluginIdx != 7 || p.cursor != 0 {
 		t.Fatalf("open failed: inPresets=%v idx=%d cursor=%d", p.inPresets, p.pluginIdx, p.cursor)
 	}
@@ -80,7 +80,7 @@ func TestPluginsPanelFoldersListedBeforePlugins(t *testing.T) {
 	if n := p.rowCount(); n != 2 {
 		t.Fatalf("rowCount=%d want 2 (one folder, one plugin)", n)
 	}
-	p.enter(false) // row 0 is the folder
+	p.enter(false, false) // row 0 is the folder
 	if len(p.trail) != 1 || p.trail[0] != "Airwindows" || p.cursor != 0 {
 		t.Fatalf("folder not opened: trail=%v cursor=%d", p.trail, p.cursor)
 	}
@@ -92,8 +92,8 @@ func TestPluginsPanelFoldersListedBeforePlugins(t *testing.T) {
 func TestPluginsPanelOpenFolderAndBack(t *testing.T) {
 	p := folderPanel()
 	p.cursor, p.scroll = 0, 0
-	p.enter(false) // Airwindows
-	p.enter(false) // Reverb
+	p.enter(false, false) // Airwindows
+	p.enter(false, false) // Reverb
 	if got := crumb(p.trail); got != "Plugins / Airwindows / Reverb" {
 		t.Fatalf("crumb %q", got)
 	}
@@ -119,18 +119,37 @@ func TestPluginsPanelBackAtRootDoesNothing(t *testing.T) {
 
 func TestPluginsPanelLoadButtonOnFolderOpens(t *testing.T) {
 	p := folderPanel()
-	p.enter(true) // soft button Load on a folder row
+	p.enter(true, false) // soft button Load on a folder row
 	if len(p.trail) != 1 || p.busy {
 		t.Fatalf("Load on a folder must open it: trail=%v busy=%v", p.trail, p.busy)
 	}
 }
 
+func TestPluginsPanelReplaceButtonOnFolderOpens(t *testing.T) {
+	p := folderPanel()
+	p.enter(true, true) // soft button Replace on a folder row
+	if len(p.trail) != 1 || p.busy {
+		t.Fatalf("Replace on a folder must open it, not load: trail=%v busy=%v", p.trail, p.busy)
+	}
+}
+
+func TestPluginsPanelSoftBotStripAndLEDsHaveReplace(t *testing.T) {
+	p := folderPanel()
+	buttons, _ := p.SoftBotStrip()
+	if buttons[3].Label != "Replace" {
+		t.Fatalf("button 3 = %+v, want Replace", buttons[3])
+	}
+	if leds := p.BotLEDColors(); leds[3] == 0 {
+		t.Fatalf("Replace LED off, want lit")
+	}
+}
+
 func TestPluginsPanelPresetsInsideFolder(t *testing.T) {
 	p := folderPanel()
-	p.enter(false) // Airwindows
-	p.enter(false) // Reverb
+	p.enter(false, false) // Airwindows
+	p.enter(false, false) // Reverb
 	p.moveCursor(1)
-	p.enter(false) // R2 has a preset: opens
+	p.enter(false, false) // R2 has a preset: opens
 	if !p.inPresets || p.pluginIdx != 1 || p.rowCount() != 2 {
 		t.Fatalf("inPresets=%v idx=%d rows=%d", p.inPresets, p.pluginIdx, p.rowCount())
 	}

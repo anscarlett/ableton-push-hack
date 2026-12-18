@@ -32,6 +32,8 @@ class FakeBrowser(object):
 
     def __init__(self):
         self.loaded = []
+        self.hotswap_target = None
+        self.hotswap_target_at_load = []
         self.sounds = [FakeItem("Sounds", [
             FakeItem("Bass", [FakeItem("Wobble.adv", loadable=True)])])]
         self.instruments = FakeItem("Instruments", [
@@ -46,6 +48,7 @@ class FakeBrowser(object):
             FakeItem("Solo", loadable=True)])
 
     def load_item(self, item):
+        self.hotswap_target_at_load.append(self.hotswap_target)
         self.loaded.append(item.name)
 
 
