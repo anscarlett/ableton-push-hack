@@ -119,6 +119,9 @@ def set_(song, msg):
     if "color" in msg:
         t.color = to_int(msg["color"]) & 0xFFFFFF
         done.append("color")
+    if "color_index" in msg:
+        t.color_index = to_int(msg["color_index"])
+        done.append("color_index")
     for key in ("mute", "solo"):
         if key in msg:
             if kind == "master" and key == "mute":

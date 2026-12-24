@@ -87,7 +87,7 @@ Live's Log.txt), `bad_arg`, `no_changes`, `bad_track`, `bad_scene`, `bad_device`
 `tap_tempo`, `jump_cue {to: "next"|"prev"}`, `capture_midi`.
 
 ### track
-`list` (tracks, returns, master, selected), `get {track}`, `set {track, name, color, mute, solo, arm,
+`list` (tracks, returns, master, selected), `get {track}`, `set {track, name, color, color_index, mute, solo, arm,
 volume, pan, send: {index, value}, monitoring, fold}`, `select {track}`, `stop {track}`,
 `create {kind: "midi"|"audio"|"return"}`, `routing {track}` (the current input and output type and channel, and the names Live offers), `set_routing {track, input_type, input_channel, output_type, output_channel}`.
 
@@ -109,7 +109,7 @@ waiting for the next launch-quantization boundary), `fire_scene {scene, as_selec
 length}`, `delete_clip`, `duplicate_clip_to {from: {track, scene}, to: {track, scene}}` (copies the
 clip; the target slot must be empty), `move_clip` (same shape, deletes the source after copying),
 `capture_scene`, `select_scene`, `select_clip_slot`, `create_scene`,
-`duplicate_scene`, `delete_scene`, `set_scene {scene, name, color, tempo}`.
+`duplicate_scene`, `delete_scene`, `set_scene {scene, name, color, color_index, tempo}`.
 
 ### device
 `list {track, path, chain}`, `params {track, device, offset, count}`, `set_param {track, device, index,
@@ -117,7 +117,7 @@ value | norm}`, `set_active {on}`, `select`, `selected`, `delete`, `move {to_ind
 `chains`, `set_chain {chain, mute, solo, name}`.
 
 ### clip
-`get`, `set {name, color, looping, muted, loop_start, loop_end, start_marker, end_marker,
+`get`, `set {name, color, color_index, looping, muted, loop_start, loop_end, start_marker, end_marker,
 launch_mode, launch_quantization, legato, velocity_amount (MIDI), gain, pitch_coarse, pitch_fine,
 warping, warp_mode (audio)}`, `fire`, `stop`, `quantize {grid, amount}`, `crop`, `duplicate_loop`,
 `notes {from_pitch, pitch_span, from_time, time_span}`, `add_notes {notes: [{pitch, start, duration,

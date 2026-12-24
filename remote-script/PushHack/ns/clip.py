@@ -13,6 +13,7 @@ MAX_NOTES = 2000
 SETTABLE = {
     "name": (lambda v: str(v)[:64], None),
     "color": (lambda v: to_int(v) & 0xFFFFFF, None),
+    "color_index": (to_int, None),
     "looping": (bool, None),
     "muted": (bool, None),
     "loop_start": (to_float, None),

@@ -203,6 +203,9 @@ def set_scene(song, msg):
     if "color" in msg:
         s.color = to_int(msg["color"]) & 0xFFFFFF
         done.append("color")
+    if "color_index" in msg:
+        s.color_index = to_int(msg["color_index"])
+        done.append("color_index")
     if "tempo" in msg:
         v = to_float(msg["tempo"])
         if v and not 20 <= v <= 999:
