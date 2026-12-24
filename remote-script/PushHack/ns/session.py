@@ -1,14 +1,17 @@
 # session: the clip grid (tracks x scenes), launching and scenes.
 #
 # A slot in the grid is 0 when it has no clip, else
-# [color, name, state, length, position]. state: 0 stopped, 1 playing, 2
-# triggered (queued), 3 recording. position is the clip's own playing
-# position in beats (Clip.playing_position), 0 unless state is 1 or 3 --
-# it raises on a clip that isn't actually playing, hence the state check
-# before even trying it, not just the safe() wrapper.
+# [color, name, state, length, position, color_index]. state: 0 stopped,
+# 1 playing, 2 triggered (queued), 3 recording. position is the clip's
+# own playing position in beats (Clip.playing_position), 0 unless state
+# is 1 or 3 -- it raises on a clip that isn't actually playing, hence
+# the state check before even trying it, not just the safe() wrapper.
+# color_index is Clip.color_index, Live's own slot in its fixed color
+# palette (-1 if unavailable) -- see common.color_index_int's own
+# comment for why a client might want this instead of color.
 
-from .common import (bad, color_int, safe, scene_of, slot_of, to_float,
-                     to_int, track_of)
+from .common import (bad, color_index_int, color_int, safe, scene_of,
+                     slot_of, to_float, to_int, track_of)
 
 DEFAULT_TRACKS = 24
 DEFAULT_SCENES = 40
@@ -34,7 +37,8 @@ def cell(slot):
     if state in (1, 3):
         position = round(float(safe(lambda: c.playing_position, 0.0)), 3)
     return [color_int(c), safe(lambda: c.name, "") or "", state,
-            round(float(safe(lambda: c.length, 0.0)), 3), position]
+            round(float(safe(lambda: c.length, 0.0)), 3), position,
+            color_index_int(c)]
 
 
 def grid(song, msg=None):
@@ -58,10 +62,12 @@ def grid(song, msg=None):
     return {
         "track_offset": t0, "scene_offset": s0,
         "tracks": [{"name": safe(lambda: t.name, ""), "color": color_int(t),
+                    "color_index": color_index_int(t),
                     "arm": bool(safe(lambda: t.arm, False)),
                     "playing": safe(lambda: int(t.playing_slot_index), -1),
                     "fired": safe(lambda: int(t.fired_slot_index), -1)} for t in tracks],
         "scenes": [{"name": safe(lambda: s.name, ""), "color": color_int(s),
+                    "color_index": color_index_int(s),
                     "triggered": bool(safe(lambda: s.is_triggered, False))} for s in scenes],
         "grid": rows,
         "total_tracks": len(list(song.tracks)), "total_scenes": len(list(song.scenes)),

@@ -132,6 +132,20 @@ def color_int(obj):
         return 0
 
 
+# color_index is Live's own slot in its fixed ~70-entry color palette
+# (0-69), separate from color (the continuous RGB int). The two can
+# disagree with what the screen actually paints for a clip/track: color
+# reports something close to the palette swatch's own nominal/preview
+# RGB, not the color Live itself renders a filled clip with on screen.
+# -1 (not -- older clip/track/scene objects, or one with no color
+# assigned) means "no index to look up", a client falls back to color.
+def color_index_int(obj):
+    try:
+        return int(obj.color_index)
+    except Exception:
+        return -1
+
+
 def safe(fn, default=None):
     try:
         return fn()
