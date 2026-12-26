@@ -22,6 +22,8 @@ SETTABLE = {
     "end_marker": (to_float, None),
     "launch_mode": (to_int, None),
     "launch_quantization": (to_int, None),
+    "signature_numerator": (to_int, None),
+    "signature_denominator": (to_int, None),
     "legato": (bool, None),
     "velocity_amount": (lambda v: clamp(to_float(v), -1.0, 1.0), "midi"),
     "gain": (lambda v: clamp(to_float(v), 0.0, 1.0), "audio"),

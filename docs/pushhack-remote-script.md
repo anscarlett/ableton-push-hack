@@ -118,8 +118,9 @@ value | norm}`, `set_active {on}`, `select`, `selected`, `delete`, `move {to_ind
 
 ### clip
 `get`, `set {name, color, color_index, looping, muted, loop_start, loop_end, start_marker, end_marker,
-launch_mode, launch_quantization, legato, velocity_amount (MIDI), gain, pitch_coarse, pitch_fine,
-warping, warp_mode (audio)}`, `fire`, `stop`, `quantize {grid, amount}`, `crop`, `duplicate_loop`,
+launch_mode, launch_quantization, signature_numerator, signature_denominator, legato, velocity_amount
+(MIDI), gain, pitch_coarse, pitch_fine, warping, warp_mode (audio)}`, `fire`, `stop`, `quantize {grid,
+amount}`, `crop`, `duplicate_loop`,
 `notes {from_pitch, pitch_span, from_time, time_span}`, `add_notes {notes: [{pitch, start, duration,
 velocity, mute}]}`, `remove_notes {same range}`, `convert_options`,
 `convert {kind: "harmony"|"melody"|"drums"|"simpler"|"drum_rack"}` (audio clips). `harmony`, `melody` and
