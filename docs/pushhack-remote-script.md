@@ -105,7 +105,14 @@ nominal/preview shade, not necessarily what gets rendered), so a client that wan
 itself shows on screen should map `color_index` through that palette instead of using `color` directly).
 `get`'s own `tracks`/`scenes` entries also carry `color_index` alongside `color`, same meaning.
 `fire_clip`, `stop_clip` (both take an optional `quantized: false` to act immediately instead of
-waiting for the next launch-quantization boundary), `fire_scene {scene, as_selected}`, `stop_all`, `create_clip {track, scene,
+waiting for the next launch-quantization boundary), `swap_clips {stop: [{track, scene}, ...], fire:
+[{track, scene}, ...], quantized}` (stops every slot in `stop`, then fires every slot in `fire`, as
+one call on Live's own engine thread -- every slot is resolved before any of them are touched, so a
+bad track/scene raises before partially acting. Built so a client moving between two clips on the
+same track, or restarting a clip across its own loop point, gets one round trip instead of two
+separate `fire_clip`/`stop_clip` calls: each client call still only gets noticed on this script's own
+`update_display` tick, so two sequential calls could take up to roughly double that polling interval
+before the fire half landed), `fire_scene {scene, as_selected}`, `stop_all`, `create_clip {track, scene,
 length}`, `delete_clip`, `duplicate_clip_to {from: {track, scene}, to: {track, scene}}` (copies the
 clip; the target slot must be empty), `move_clip` (same shape, deletes the source after copying),
 `capture_scene`, `select_scene`, `select_clip_slot`, `create_scene`,
@@ -145,6 +152,16 @@ pads that hold a chain), `set_drum_pad {note, mute, solo}`, `select_drum_pad {no
 `snapshot`, `position`, `bta`, `loop_toggle`, `punch_in_toggle`, `punch_out_toggle`,
 `select_clip {track, start}`: selects the arrangement clip on `track` (an index) that starts at `start` (beats). The
 track becomes the selected track and the clip shows in the Detail view. Errors: `bad_track`, `bad_arg`, `no_clip`.
+`place_clip {track, scene, time}`: copies the *session* clip at `{track, scene}` into the Arrangement on that same
+track at `time` (beats) -- `Track.duplicate_clip_to_arrangement`. Errors: `bad_track`, `bad_scene`, `no_clip` (the
+session slot is empty). **Caller beware:** confirmed on a real Set (2026-12-27) that this moves `Song.current_song_time`
+to `time` as a side effect -- a caller that places more than one clip ends up wherever the *last* one landed, not
+wherever playback actually was. A caller that cares about the transport position has to snapshot it with
+`transport.get` before calling this and restore it with `transport.set_time` after (push-hack-slate's own
+`restoreArrangementPosition` does exactly this). `clear_track {track}`: deletes every clip currently in that track's
+Arrangement (the whole track, not a range) -- `Track.delete_clip` per clip. Built for push-hack-slate's Timeline:
+Live's own Arrangement transport plays it back (sample-accurate, no per-tick dispatch), and a Timeline edit clears +
+rebuilds the affected track's Arrangement content wholesale rather than diffing it incrementally.
 
 ### modes
 `get`, `focus {view}`, `show {view}`, `hide {view}`, `toggle_browse`, `set {follow_song, draw_mode}`.

@@ -88,6 +88,36 @@ def _unquantized(song, action):
         song.clip_trigger_quantization = orig
 
 
+def swap_clips(song, msg):
+    """Stops every slot in "stop" (a list of {track, scene}), then fires
+    every slot in "fire", in that order, within this one call --
+    push-hack-slate's Timeline sequencer needs a stop+fire pair (moving
+    from one clip to another on the same track, or restarting a clip
+    across its own loop wrap) to land as one atomic action on Live's own
+    engine thread, not two separate round trips. Two sequential
+    fire_clip/stop_clip calls each still have to wait for this script's
+    own update_display polling tick (confirmed ~100ms on device) before
+    they're even noticed, so the pair could take up to roughly double
+    that before the fire half landed -- audible as a small gap switching
+    between two clips on the same track. Every slot is resolved before
+    any of them are touched, so a bad track/scene raises before partially
+    acting.
+    """
+    stop_slots = [slot_of(song, s) for s in msg.get("stop", [])]
+    fire_slots = [slot_of(song, s) for s in msg.get("fire", [])]
+
+    def action():
+        for slot in stop_slots:
+            slot.stop()
+        for slot in fire_slots:
+            slot.fire()
+
+    if msg.get("quantized") is False:
+        _unquantized(song, action)
+    else:
+        action()
+
+
 def fire_clip(song, msg):
     slot = slot_of(song, msg)
     if msg.get("quantized") is False:
@@ -221,6 +251,7 @@ def register(reg):
     reg.command("session", "get", grid)
     reg.command("session", "fire_clip", fire_clip)
     reg.command("session", "stop_clip", stop_clip)
+    reg.command("session", "swap_clips", swap_clips)
     reg.command("session", "fire_scene", fire_scene)
     reg.command("session", "stop_all", stop_all)
     reg.command("session", "create_clip", create_clip)

@@ -236,6 +236,42 @@ class SessionTest(Base):
         self.fails("session", "fire_clip", "bad_track", track="master", scene=0)
         self.fails("session", "fire_scene", "bad_scene", scene=-1)
 
+    def test_swap_clips_stops_then_fires(self):
+        self.ok("session", "swap_clips", stop=[{"track": 0, "scene": 1}],
+                fire=[{"track": 1, "scene": 2}])
+        self.assertEqual(self.song.tracks[0].clip_slots[1].calls, ["stop"])
+        self.assertEqual(self.song.tracks[1].clip_slots[2].calls, ["fire"])
+
+    def test_swap_clips_same_slot_restarts_it(self):
+        self.ok("session", "swap_clips", stop=[{"track": 0, "scene": 1}],
+                fire=[{"track": 0, "scene": 1}])
+        self.assertEqual(self.song.tracks[0].clip_slots[1].calls, ["stop", "fire"])
+
+    def test_swap_clips_validates_every_slot_before_touching_any(self):
+        self.fails("session", "swap_clips", "bad_scene",
+                   stop=[{"track": 0, "scene": 1}], fire=[{"track": 0, "scene": 9}])
+        self.assertEqual(self.song.tracks[0].clip_slots[1].calls, [])
+
+    def test_arrangement_place_clip_copies_session_clip_to_time(self):
+        self.ok("arrangement", "place_clip", track=0, scene=1, time=8.0)
+        track = self.song.tracks[0]
+        self.assertEqual([(c.start_time, c.end_time, c.name) for c in track.arrangement_clips],
+                         [(8.0, 16.0, "Beat")])  # the fixture's own scene-1 clip, length 8.0
+        self.fails("arrangement", "place_clip", "no_clip", track=0, scene=0, time=0.0)
+        self.fails("arrangement", "place_clip", "bad_scene", track=0, scene=9, time=0.0)
+        self.fails("arrangement", "place_clip", "bad_track", track=7, scene=1, time=0.0)
+
+    def test_arrangement_clear_track_deletes_every_clip_on_it(self):
+        self.ok("arrangement", "place_clip", track=0, scene=1, time=0.0)
+        self.ok("arrangement", "place_clip", track=0, scene=1, time=8.0)
+        self.assertEqual(len(self.song.tracks[0].arrangement_clips), 2)
+        self.ok("arrangement", "clear_track", track=0)
+        self.assertEqual(self.song.tracks[0].arrangement_clips, [])
+        # Doesn't touch another track's own clips.
+        self.ok("arrangement", "place_clip", track=0, scene=1, time=0.0)
+        self.ok("arrangement", "clear_track", track=1)
+        self.assertEqual(len(self.song.tracks[0].arrangement_clips), 1)
+
     def test_create_and_delete_clip(self):
         self.fails("session", "create_clip", "slot_taken", track=0, scene=1)
         self.ok("session", "create_clip", track=0, scene=0, length=2)

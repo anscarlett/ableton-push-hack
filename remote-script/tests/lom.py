@@ -177,6 +177,7 @@ class Track(object):
         self.current_monitoring_state = 1
         self.mixer_device = Mixer()
         self.clip_slots = [Slot() for _ in range(slots)]
+        self.arrangement_clips = []
         self.devices = []
         self.playing_slot_index = self.fired_slot_index = -1
         self.output_meter_left = self.output_meter_right = 0.0
@@ -187,6 +188,23 @@ class Track(object):
 
     def stop_all_clips(self): self.calls.append("stop_all_clips")
     def delete_device(self, i): del self.devices[i]
+
+    def delete_clip(self, clip):
+        # Arrangement-clip deletion (arrangement.py's clear_track) -- a
+        # different object/signature than Slot.delete_clip() (session, no
+        # arg): Live's own Track.delete_clip works on either kind, this
+        # fake only needs to model the arrangement side.
+        self.calls.append("delete_clip")
+        if clip in self.arrangement_clips:
+            self.arrangement_clips.remove(clip)
+
+    def duplicate_clip_to_arrangement(self, clip, time):
+        self.calls.append(("duplicate_clip_to_arrangement", time))
+        length = getattr(clip, "length", 4.0)
+        arr_clip = Clip(getattr(clip, "name", ""), True, length)
+        arr_clip.start_time, arr_clip.end_time = time, time + length
+        self.arrangement_clips.append(arr_clip)
+        return arr_clip
 
     available_input_routing_types = property(lambda self: self._in.types)
     available_input_routing_channels = property(lambda self: self._in.channels)

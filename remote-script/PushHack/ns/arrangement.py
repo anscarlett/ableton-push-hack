@@ -126,6 +126,33 @@ def _toggle(attr):
     return fn
 
 
+def _place_clip(song, msg):
+    """Copies the *session* clip at {track, scene} into the Arrangement on
+    that same track at `time` (beats) -- Track.duplicate_clip_to_arrangement,
+    confirmed to exist on a real Track via debug.dir (2026-12-27) but not
+    otherwise used anywhere in this script before now. Raises bad_track,
+    bad_scene, or no_clip if the slot is empty."""
+    from .common import slot_of, to_float, track_of
+    slot = slot_of(song, msg)
+    if not slot.has_clip:
+        raise CommandError("no_clip")
+    track = track_of(song, msg.get("track"))
+    time = to_float(msg.get("time"))
+    track.duplicate_clip_to_arrangement(slot.clip, time)
+
+
+def _clear_track(song, msg):
+    """Deletes every clip currently in the Arrangement on {track} -- the
+    whole track, not a range: push-hack-slate rebuilds a track's entire
+    Arrangement content in one go (its own authored Timeline is the only
+    thing that should be there), so clearing it all first is simplest and
+    avoids drifting out of sync with an incremental diff."""
+    from .common import track_of
+    track = track_of(song, msg.get("track"))
+    for c in list(_safe(lambda: list(track.arrangement_clips), [])):
+        track.delete_clip(c)
+
+
 def _select_clip(song, msg):
     """Select the arrangement clip on a track that starts at `start` (beats):
     the track becomes the selected track and the clip shows in the Detail view.
@@ -157,6 +184,8 @@ def register(reg):
     reg.command("arrangement", "position", lambda song, msg: feed.position(song))
     reg.command("arrangement", "bta", _bta)
     reg.command("arrangement", "select_clip", _select_clip)
+    reg.command("arrangement", "place_clip", _place_clip)
+    reg.command("arrangement", "clear_track", _clear_track)
     for name, fn in _toggles().items():
         reg.command("arrangement", name, fn)
     reg.topic("arrangement", feed.snapshot)
