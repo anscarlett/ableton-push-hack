@@ -1,10 +1,21 @@
-from . import (arrangement, browser, clip, debug, device, listen, modes, notes,
-               session, track, transport)
+# Loads the namespaces. One that fails to load is logged and left out; the rest
+# still run. No Live imports.
 
-ALL = (transport, browser, notes, listen, arrangement, debug, track, session,
-       device, clip, modes)
+import importlib
+
+NAMES = ("transport", "browser", "notes", "listen", "arrangement", "debug",
+         "track", "session", "device", "clip", "modes")
 
 
 def register_all(registry):
-    for mod in ALL:
-        mod.register(registry)
+    """Register every namespace. Returns the names that failed."""
+    failed = []
+    for name in NAMES:
+        before = registry.save()
+        try:
+            importlib.import_module("." + name, __name__).register(registry)
+        except Exception as e:
+            registry.restore(before)  # all of a namespace or nothing
+            failed.append(name)
+            registry.log("PushHack: namespace %s not loaded: %r" % (name, e))
+    return failed

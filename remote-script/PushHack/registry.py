@@ -11,6 +11,13 @@ class Registry(object):
         self._ticks = []
         self.log = lambda msg: None   # the hub points this at Live's log
 
+    def save(self):
+        """What is registered now, for restore()."""
+        return dict(self._commands), dict(self._topics), list(self._ticks)
+
+    def restore(self, saved):
+        self._commands, self._topics, self._ticks = saved
+
     def command(self, ns, name, fn):
         self._commands[(ns, name)] = fn
 
