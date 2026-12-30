@@ -1,0 +1,183 @@
+{
+  "protocol": 1,
+  "builtin": [
+    "hello",
+    "subscribe",
+    "unsubscribe"
+  ],
+  "commands": {
+    "arrangement": [
+      "bta",
+      "clear_track",
+      "loop_toggle",
+      "place_clip",
+      "position",
+      "punch_in_toggle",
+      "punch_out_toggle",
+      "select_clip",
+      "snapshot"
+    ],
+    "browser": [
+      "dump",
+      "list_plugins",
+      "load",
+      "load_plugin",
+      "load_sample",
+      "load_uri"
+    ],
+    "clip": [
+      "add_notes",
+      "convert",
+      "convert_options",
+      "crop",
+      "duplicate_loop",
+      "fire",
+      "get",
+      "notes",
+      "quantize",
+      "remove_notes",
+      "set",
+      "stop"
+    ],
+    "debug": [
+      "dir"
+    ],
+    "device": [
+      "chains",
+      "delete",
+      "list",
+      "move",
+      "params",
+      "select",
+      "selected",
+      "set_active",
+      "set_chain",
+      "set_param"
+    ],
+    "listen": [
+      "get",
+      "off",
+      "on"
+    ],
+    "meters": [
+      "get"
+    ],
+    "modes": [
+      "focus",
+      "get",
+      "hide",
+      "set",
+      "show",
+      "toggle_browse"
+    ],
+    "notes": [
+      "drum_pads",
+      "pad_to_track",
+      "scale",
+      "select_drum_pad",
+      "set_drum_pad",
+      "set_scale",
+      "set_simpler",
+      "slices",
+      "slices_to_drum_rack"
+    ],
+    "session": [
+      "capture_scene",
+      "create_clip",
+      "create_scene",
+      "delete_clip",
+      "delete_scene",
+      "duplicate_clip_to",
+      "duplicate_scene",
+      "fire_clip",
+      "fire_scene",
+      "get",
+      "move_clip",
+      "select_clip_slot",
+      "select_scene",
+      "set_scene",
+      "stop_all",
+      "stop_clip",
+      "swap_clips"
+    ],
+    "track": [
+      "create",
+      "ensure",
+      "get",
+      "list",
+      "routing",
+      "select",
+      "set",
+      "set_routing",
+      "stop"
+    ],
+    "transport": [
+      "capture_midi",
+      "continue",
+      "get",
+      "jump_cue",
+      "play",
+      "play_toggle",
+      "redo",
+      "set",
+      "set_loop",
+      "set_loop_on",
+      "set_punch_in",
+      "set_punch_out",
+      "set_tempo",
+      "set_time",
+      "stop",
+      "tap_tempo",
+      "undo"
+    ]
+  },
+  "topics": {
+    "arrangement": 1,
+    "device": 2,
+    "meters": 1,
+    "position": 1,
+    "scale": 5,
+    "selection": 2,
+    "session": 3,
+    "tempo": 1,
+    "tracks": 5,
+    "transport": 1
+  },
+  "errors": [
+    "bad_arg",
+    "bad_device",
+    "bad_json",
+    "bad_pad",
+    "bad_param",
+    "bad_routing",
+    "bad_scene",
+    "bad_track",
+    "bad_view",
+    "cannot_arm",
+    "failed",
+    "no_changes",
+    "no_clip",
+    "no_cmd",
+    "no_cue",
+    "no_port",
+    "no_such_root",
+    "not_a_drum_rack",
+    "not_a_simpler",
+    "not_found",
+    "not_loadable",
+    "not_looping",
+    "not_sliced",
+    "nothing_to_capture",
+    "nothing_to_redo",
+    "nothing_to_undo",
+    "old_protocol",
+    "param_disabled",
+    "slot_taken",
+    "too_big",
+    "unknown_cmd",
+    "unknown_ns",
+    "unknown_topic",
+    "wrong_clip_kind",
+    "wrong_track_kind"
+  ]
+}

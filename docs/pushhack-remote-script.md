@@ -75,7 +75,13 @@ An error reply may carry `data` with detail (for example the valid names for `ba
 Live's Log.txt), `bad_arg`, `no_changes`, `bad_track`, `bad_scene`, `bad_device`, `bad_param`,
 `param_disabled`, `bad_pad`, `bad_view`, `no_clip`, `slot_taken`, `too_big`, `cannot_arm`,
 `wrong_clip_kind`, `not_looping`, `not_a_drum_rack`, `not_a_simpler`, `not_sliced`, `not_found`, `not_loadable`,
-`nothing_to_undo`, `nothing_to_redo`, `no_cue`, `nothing_to_capture`.
+`no_port`, `no_such_root`, `nothing_to_undo`, `nothing_to_redo`, `no_cue`, `nothing_to_capture`.
+
+`remote-script/contract.json` lists every command, topic (with its interval in ticks) and error code. A test
+compares it with the script, so a client in another repo can use it as the record of protocol 1.
+
+If a namespace cannot load, the script logs `namespace <name> not loaded` in Live's Log.txt and runs the others.
+A client then gets `unknown_ns` for that namespace. `hello` lists the namespaces that loaded.
 
 ## Namespaces
 

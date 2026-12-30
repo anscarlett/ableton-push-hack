@@ -260,6 +260,9 @@ One Live Remote Script serves every hack (`remote-script/PushHack/`; reference:
 - A test must never open `/tmp/push-hack.sock`, port 7704 or the old arrangement
   socket on a computer where Live runs: the script deletes an existing socket file
   before it binds. Give tests their own path or port.
+- `remote-script/contract.json` records every command, topic and error code, and a test
+  checks it. Add new entries there. Removing or renaming one breaks clients in other
+  repos and needs a new `PROTOCOL`.
 - Bump `SCRIPT_VERSION` in `protocol.py` when the script changes. Check a new
   namespace on a Push with real Live (`debug.dir` lists what this Live has) before
   you call it done: Live needs a restart to load a changed script.

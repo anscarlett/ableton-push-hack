@@ -95,6 +95,26 @@ class PushHackClassTest(unittest.TestCase):
         self.assertIsNone(self.cls._active)
         new.update_display()  # no active instance: must not raise
 
+    def test_failed_start_opens_no_port_and_the_next_instance_recovers(self):
+        opened = []
+        self.cls._listener_makers = staticmethod(
+            lambda: [("tcp", lambda: opened.append(1) or self.server.open_tcp())])
+        real_hub = self.mod.Hub
+
+        def broken(*a, **k):
+            raise RuntimeError("broken hub")
+        self.mod.Hub = broken
+        try:
+            with self.assertRaises(RuntimeError):
+                self.cls(object())
+        finally:
+            self.mod.Hub = real_hub
+        self.assertEqual(opened, [])
+        self.assertFalse(self.cls._started)
+        self.cls(object())
+        self.assertIsNotNone(self.cls._server)
+        self.assertEqual(opened, [1])
+
 
 if __name__ == "__main__":
     unittest.main()

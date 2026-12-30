@@ -60,6 +60,11 @@ class PushHack(ControlSurface):
     def _ensure_server(cls):
         if cls._started:
             return
+        # Hub first. If it fails, no port is open yet, so clients are refused
+        # at once, and the next instance tries again.
+        cls._hub = Hub(cls._active_song, send=lambda c, t: cls._server.send(c, t),
+                       close=lambda c: cls._server.close_after_flush(c),
+                       log=cls._active_log)
         listeners = []
         for name, make in cls._listener_makers():
             try:
@@ -68,12 +73,9 @@ class PushHack(ControlSurface):
             except Exception as e:
                 # Port or path taken (an old script still enabled?). Run on.
                 cls._active_log("PushHack: cannot listen on %s: %r" % (name, e))
-        cls._started = True
-        cls._hub = Hub(cls._active_song, send=lambda c, t: cls._server.send(c, t),
-                       close=lambda c: cls._server.close_after_flush(c),
-                       log=cls._active_log)
         cls._server = srv.Server(listeners, log=cls._active_log,
                                  on_drop=cls._hub.drop_client)
+        cls._started = True
 
     @staticmethod
     def _listener_makers():
